@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>侵台颱風路徑圖鑑</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#16222c;--muted:#5a6d7c;--line:#d8e2ea;--accent:#0b6e99;--red:#c62828;--orange:#ef6c00;--amber:#f9a825}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header{background:linear-gradient(135deg,#06283d,#0b6e99 55%,#12907e);color:#fff;padding:26px 16px 20px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px}
+h1{margin:0 0 6px;font-size:clamp(24px,5vw,38px)}
+.sub{opacity:.93;font-size:15px;max-width:780px}
+.badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:2px 10px;font-size:12.5px;margin-top:10px}
+main{padding:16px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px;box-shadow:0 1px 3px rgba(15,40,60,.05)}
+h2{margin:0 0 10px;font-size:19px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+select,input[type=search]{padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:15px;background:#fff;color:var(--ink)}
+.check{flex-direction:row!important;align-items:center;font-size:15px!important;color:var(--ink)!important;padding-bottom:9px}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 16px;font-size:15px;cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:680px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:#e8f2f7;border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:27px;color:#06283d}
+.stat span{font-size:13px;color:var(--muted)}
+.mapBox{overflow-x:auto}
+svg.map{width:100%;height:auto;min-width:360px;display:block;background:linear-gradient(180deg,#cfe7f2,#e8f4f9);border-radius:12px}
+.track{fill:none;stroke-linecap:round;stroke-linejoin:round;cursor:pointer;opacity:.75}
+.track:hover{opacity:1}
+.track.sel{opacity:1;stroke-width:4.5}
+.track.dim{opacity:.12}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:14px}
+.sw{width:26px;height:6px;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:6px}
+.grid2{display:grid;gap:14px}
+@media(min-width:880px){.grid2{grid-template-columns:.95fr 1.05fr}}
+.list{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto}
+.list li{padding:9px 11px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.list li:hover{background:#eef5f9}
+.list li.sel{background:#e3f0f7;border-color:var(--accent)}
+.list .nm{font-weight:800;font-size:16px}
+.list .meta{color:var(--muted);font-size:13px}
+.tag{display:inline-block;color:#fff;border-radius:999px;padding:0 9px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:2px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);width:34%;font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px;padding-top:8px}
+.barCol{flex:1;text-align:center;font-size:12.5px;color:var(--muted)}
+.bar{background:linear-gradient(180deg,#12907e,#0b6e99);border-radius:6px 6px 0 0;margin:0 auto;width:70%;min-height:3px}
+.barCol b{display:block;color:var(--ink);font-size:14px}
+.note{color:var(--muted);font-size:13.5px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:13px;padding:18px 14px 34px;max-width:1100px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🌀 侵台颱風路徑圖鑑</h1>
+<div class="sub">賀伯、納莉、莫拉克、凱米……回顧近三十年侵襲或逼近台灣的代表性颱風：它們從哪裡來、在哪裡登陸、帶來什麼災情。點按任一條路徑或清單項目查看詳情。</div>
+<span class="badge">路徑為示意近似・非中央氣象署官方資料</span>
+</div></header>
+<main class="wrap">
+<section class="card" aria-label="篩選">
+<div class="filters">
+<label>年代
+<select id="fDecade"><option value="all">全部年代</option><option value="1990">1990 年代</option>
+<option value="2000">2000 年代</option><option value="2010">2010 年代</option><option value="2020">2020 年代</option></select></label>
+<label>強度（侵台時約略）
+<select id="fCat"><option value="all">全部強度</option><option value="強烈">強烈颱風</option>
+<option value="中度">中度颱風</option><option value="輕度">輕度颱風</option></select></label>
+<label>搜尋名稱
+<input type="search" id="fSearch" placeholder="例如：莫拉克 / 2009"></label>
+<label class="check"><input type="checkbox" id="fLandfall"> 只看有登陸台灣者</label>
+<button id="btnReset">清除篩選</button>
+</div>
+<div class="stats">
+<div class="stat"><b id="stCount">–</b><span>顯示颱風（個）</span></div>
+<div class="stat"><b id="stLandfall">–</b><span>其中登陸台灣</span></div>
+<div class="stat"><b id="stWind">–</b><span>平均近中心最大風速（km/h，約）</span></div>
+<div class="stat"><b id="stStrong">–</b><span>強烈颱風（個）</span></div>
+</div>
+</section>
+
+<section class="card" aria-label="路徑地圖">
+<h2>路徑示意圖 <span class="note">（東經 105°–135°、北緯 5°–35°；海岸線與路徑皆為簡化示意）</span></h2>
+<div class="mapBox"><svg class="map" id="map" viewBox="0 0 800 700" role="img" aria-label="侵台颱風路徑示意圖"></svg></div>
+<div class="legend">
+<span><span class="sw" style="background:#c62828"></span>強烈颱風</span>
+<span><span class="sw" style="background:#ef6c00"></span>中度颱風</span>
+<span><span class="sw" style="background:#f9a825"></span>輕度颱風</span>
+<span class="note">圓點＝路徑起點，✕＝約略登陸點（未登陸者無）</span>
+</div>
+<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<button id="btnPlay" class="primary">▶ 播放所選颱風移動</button>
+<span class="note" id="playNote">先選一個颱風，再播放它沿示意路徑移動的動畫。</span>
+</div>
+</section>
+
+<div class="grid2">
+<section class="card" aria-label="颱風清單">
+<h2>颱風清單 <span class="note" id="listCount"></span></h2>
+<ul class="list" id="list"></ul>
+<div class="empty" id="listEmpty" hidden>沒有符合條件的颱風，請放寬篩選。</div>
+</section>
+<section>
+<div class="card" id="detail" aria-label="颱風詳情">
+<h2>颱風詳情</h2>
+<div id="detailBody" class="note">點按地圖路徑或左側清單，這裡會顯示登陸地點、強度與災情摘要（皆為約略值）。</div>
+</div>
+<div class="card" aria-label="年代統計">
+<h2>各年代收錄數量</h2>
+<div class="bars" id="decadeBars"></div>
+<p class="note">本圖鑑收錄的是「具代表性」的個案而非完整統計，數量不代表各年代颱風頻率。台灣平均每年約有 3–4 個颱風侵襲（中央氣象署長期統計約略值）。</p>
+</div>
+</section>
+</div>
+
+<section class="card" aria-label="路徑類型說明">
+<h2>侵台路徑小知識</h2>
+<p><strong>西行路徑</strong>（如莫拉克、凱米）：在菲律賓東方海面生成後向西直撲台灣東部登陸，是最常見的侵台型態。</p>
+<p><strong>西北行／北轉路徑</strong>（如納莉、瑪莉亞）：沿台灣東側北上，北部與東北部首當其衝；納莉 2001 年更罕見地在東北角登陸後穿越台灣、滯留帶來嚴重水患。</p>
+<p><strong>南海／西南氣流型</strong>（如杜蘇芮、山陀兒）：由巴士海峽或南海北上，常引進旺盛西南氣流，中南部雨勢驚人；山陀兒 2024 年更以罕見路徑在高雄登陸。</p>
+<p class="note">颱風強度分級（中央氣象署）：輕度 62–117 km/h、中度 118–183 km/h、強烈 ≥184 km/h（近中心最大風速）。本頁風速與氣壓為侵台前後約略值。</p>
+</section>
+</main>
+<footer>
+<strong>免責聲明：</strong>本站為非官方、非營利之教育用途示意作品。所有颱風路徑為手工簡化的示意近似，<strong>非中央氣象署官方資料</strong>，海岸線亦經簡化；風速、氣壓、傷亡與災情數字為約略值，僅供認識歷史颱風之用。颱風警報與防災資訊請以中央氣象署官方發布為準。
+</footer>
+<script>
+"use strict";
+/* 地圖投影：lon 105–135 -> x 0–800；lat 5–35 -> y 700–0 */
+var LON0=105,LON1=135,LAT0=5,LAT1=35,W=800,H=700;
+function project(lon,lat){return [(lon-LON0)/(LON1-LON0)*W,(LAT1-lat)/(LAT1-LAT0)*H];}
+function unproject(x,y){return [LON0+x/W*(LON1-LON0),LAT1-y/H*(LAT1-LAT0)];}
+function haversineKm(a,b){
+  var R=6371,dLa=(b[1]-a[1])*Math.PI/180,dLo=(b[0]-a[0])*Math.PI/180;
+  var s=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a[1]*Math.PI/180)*Math.cos(b[1]*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+function pathLengthKm(path){var t=0;for(var i=1;i<path.length;i++)t+=haversineKm(path[i-1],path[i]);return t;}
+
+/* 簡化陸地輪廓 [lon,lat]（示意） */
+var LAND=[
+ {name:"中國大陸",pts:[[105,35],[135,35],[135,31],[127,30.5],[122.5,30],[121.5,28],[120.3,26.3],[119.7,25.8],[118.1,24.6],[117,23.4],[114.5,22.5],[110,20.2],[108,21.6],[106.8,20],[105,18]]},
+ {name:"台灣",pts:[[121.9,25.3],[122,24.9],[121.8,24.2],[121.4,23.4],[121.1,22.7],[120.9,22],[120.2,21.9],[120.1,22.6],[120.1,23.2],[120.4,23.9],[120.7,24.4],[121,24.9],[121.5,25.2]]},
+ {name:"海南島",pts:[[108.7,19.2],[109.6,20.1],[110.6,20],[110.4,19],[109.4,18.4],[108.8,18.6]]},
+ {name:"呂宋島",pts:[[119.9,18.4],[121.6,18.3],[122.2,17],[121.9,15.8],[121.6,14.2],[120.9,13.6],[120,14.2],[119.9,15.8],[120.2,17.2]]},
+ {name:"民答那峨",pts:[[122,8.9],[124,9.8],[126.4,9.3],[126.5,7.3],[124.5,6.9],[122.1,7]]},
+ {name:"九州（示意）",pts:[[129.4,31],[130.9,31.4],[131.7,32.8],[130.9,33.9],[129.9,33.6],[129.3,32.6]]}
+];
+var RYUKYU=[[123.5,24.3],[124.8,24.8],[126,26.2],[127.7,26.3],[129,28.3],[130.4,30.3]];
+
+/* 颱風資料：path 為示意近似 [lon,lat]；wind km/h、pressure hPa、deaths 皆約略 */
+var TYPHOONS=[
+{id:"herb1996",name:"賀伯",en:"Herb",year:1996,month:7,cat:"強烈",wind:200,pressure:925,landfall:"宜蘭（7/31）",landed:true,deaths:51,
+ impact:"強烈颱風直撲宜蘭登陸，全台豪雨成災，南投、嘉義山區嚴重土石流，是 1990 年代最具代表性的侵台颱風之一。",
+ path:[[133,15],[130,18],[127,20.5],[124.5,22.5],[122.3,24.3],[121.8,24.7],[120.9,24.9],[119.5,25.2],[117,25.6],[114,26.5]]},
+{id:"xangsane2000",name:"象神",en:"Xangsane",year:2000,month:11,cat:"中度",wind:150,pressure:955,landfall:"未登陸（台灣東側北上）",landed:false,deaths:64,
+ impact:"11 月罕見秋颱，沿東部海面北上，外圍環流與東北季風共伴，北部、東北部豪雨，基隆、汐止嚴重淹水。",
+ path:[[128,12],[126.5,15],[125,18],[123,20.5],[122.3,23],[122.2,25.2],[122.8,27.5],[124,30]]},
+{id:"nari2001",name:"納莉",en:"Nari",year:2001,month:9,cat:"中度",wind:130,pressure:960,landfall:"東北角三貂角（9/17）",landed:true,deaths:104,
+ impact:"路徑極為詭異：在台灣東北外海打轉後登陸，穿越台灣滯留逾 49 小時，台北捷運與台鐵地下段嚴重淹水，市區多處水深及腰。",
+ path:[[130,22],[127,24],[124.5,25.5],[122.6,26.2],[122.1,25.4],[121.9,25.1],[121.2,24.6],[120.4,23.8],[119.6,23.2],[118,22.8]]},
+{id:"mindulle2004",name:"敏督利",en:"Mindulle",year:2004,month:7,cat:"中度",wind:155,pressure:945,landfall:"花蓮（7/1）",landed:true,deaths:45,
+ impact:"登陸花蓮後引進強盛西南氣流，中南部山區降下驚人雨量，七二水災重創南投、台中、嘉義山區。",
+ path:[[131,11],[128,13.5],[125.5,16.5],[123.5,19.5],[122.2,22.3],[121.6,23.9],[120.8,24.3],[119.8,24.8],[118.5,25.6]]},
+{id:"haitang2005",name:"海棠",en:"Haitang",year:2005,month:7,cat:"強烈",wind:190,pressure:920,landfall:"宜蘭東澳（7/18）",landed:true,deaths:15,
+ impact:"結構完整、暴風圈龐大的強烈颱風登陸宜蘭，全台風雨強勁，東部與中南部山區豪雨成災。",
+ path:[[137,14],[134,16.5],[130.5,19],[127,21.5],[124.5,23.3],[122.2,24.3],[121.8,24.5],[120.9,24.8],[119.3,25.3],[116.5,26.2]]},
+{id:"krosa2007",name:"柯羅莎",en:"Krosa",year:2007,month:10,cat:"強烈",wind:190,pressure:925,landfall:"宜蘭頭城（10/6）",landed:true,deaths:5,
+ impact:"10 月強烈秋颱登陸宜蘭，陽明山鞍部降下破紀錄雨量，北部山區嚴重土石崩落。",
+ path:[[134,13],[131,15.5],[128,18.5],[125.5,21.5],[123,23.8],[121.9,24.9],[121,25],[119.8,25.8],[118,27.5]]},
+{id:"morakot2009",name:"莫拉克",en:"Morakot",year:2009,month:8,cat:"中度",wind:130,pressure:960,landfall:"花蓮（8/8）",landed:true,deaths:677,
+ impact:"八八風災：移動緩慢並引進強盛西南氣流，中南部山區降下逾 2,500 毫米雨量，小林村遭土石流掩埋，為台灣近代最嚴重的颱風災害。",
+ path:[[132,17],[129.5,19],[127,20.8],[124.8,22.2],[122.6,23.2],[121.6,23.9],[120.7,24.2],[119.5,24.6],[118.2,25.4],[116,26.8]]},
+{id:"fanapi2010",name:"凡那比",en:"Fanapi",year:2010,month:9,cat:"中度",wind:160,pressure:945,landfall:"花蓮豐濱（9/19）",landed:true,deaths:2,
+ impact:"登陸花蓮後快速穿越，中南部降下超大豪雨，高雄市區嚴重淹水，多處水深及膝。",
+ path:[[130,18],[127.5,20],[125,21.8],[123,22.9],[121.6,23.5],[120.6,23.6],[119.3,23.4],[117.5,23.6],[115,24.5]]},
+{id:"soulik2013",name:"蘇力",en:"Soulik",year:2013,month:7,cat:"強烈",wind:190,pressure:925,landfall:"新北三貂角（7/13）",landed:true,deaths:3,
+ impact:"強烈颱風深夜登陸東北角，北部風雨強烈，台中以北山區豪雨，農損嚴重。",
+ path:[[136,16],[133,18.5],[129.5,20.8],[126,22.8],[123.2,24.2],[121.9,25.1],[120.8,25.2],[119.2,25.6],[116.5,26.6]]},
+{id:"matmo2014",name:"麥德姆",en:"Matmo",year:2014,month:7,cat:"中度",wind:155,pressure:950,landfall:"台東長濱（7/23）",landed:true,deaths:0,
+ impact:"登陸台東後穿越台灣，東部與中南部山區豪雨，花東縱谷風雨強勁。",
+ path:[[131,13.5],[128.5,16],[126,18.8],[123.8,21],[122.2,22.6],[121.4,23.3],[120.5,23.7],[119.2,24.3],[117,25.8]]},
+{id:"soudelor2015",name:"蘇迪勒",en:"Soudelor",year:2015,month:8,cat:"強烈",wind:195,pressure:920,landfall:"花蓮秀林（8/8）",landed:true,deaths:8,
+ impact:"父親節強颱，暴風圈籠罩全台，台北測得強勁陣風、路樹大量倒塌，全台逾 400 萬戶停電創紀錄。",
+ path:[[139,15],[135.5,17.5],[131.5,19.8],[128,21.8],[125,23],[122.6,23.8],[121.7,24.1],[120.7,24.4],[119,25],[116,26.4]]},
+{id:"nepartak2016",name:"尼伯特",en:"Nepartak",year:2016,month:7,cat:"強烈",wind:200,pressure:920,landfall:"台東太麻里（7/8）",landed:true,deaths:3,
+ impact:"強烈颱風登陸台東，台東市區測得破紀錄陣風，市區滿目瘡痍，為台東數十年來最嚴重的颱風災害。",
+ path:[[136,12],[133,14.5],[129.5,17],[126.5,19.5],[124,21.2],[122.2,22.3],[121.1,22.6],[120.2,22.9],[118.5,23.8],[116,25]]},
+{id:"megi2016",name:"梅姬",en:"Megi",year:2016,month:9,cat:"強烈",wind:190,pressure:925,landfall:"花蓮（9/27）",landed:true,deaths:4,
+ impact:"暴風圈龐大的強烈颱風登陸花蓮，全台強風豪雨，台中、雲林等地災情嚴重，教師節放假爭議引發討論。",
+ path:[[134,15.5],[131,18],[128,20.3],[125.2,22],[123,23.1],[121.6,23.9],[120.6,24.2],[119.2,24.8],[116.8,25.8]]},
+{id:"maria2018",name:"瑪莉亞",en:"Maria",year:2018,month:7,cat:"強烈",wind:185,pressure:930,landfall:"未登陸（北部近海通過）",landed:false,deaths:0,
+ impact:"強烈颱風擦過台灣北部近海，北部風雨明顯，路徑稍有偏差即可能重創北台灣，是著名的「擦邊球」個案。",
+ path:[[137,14],[134,17],[130.5,20],[127.5,22.8],[124.8,24.6],[122.6,25.6],[121,26],[119,26.6],[116.5,27.4]]},
+{id:"bailu2019",name:"白鹿",en:"Bailu",year:2019,month:8,cat:"輕度",wind:110,pressure:980,landfall:"屏東滿州（8/24）",landed:true,deaths:0,
+ impact:"輕度颱風登陸屏東恆春半島，南部與東南部豪雨，墾丁一帶風雨強勁。",
+ path:[[130,14.5],[127.5,16.5],[125.2,18.5],[123.2,20.3],[121.8,21.6],[120.9,22],[120,22.3],[118.6,22.9],[116.5,23.8]]},
+{id:"chanthu2021",name:"璨樹",en:"Chanthu",year:2021,month:9,cat:"強烈",wind:190,pressure:920,landfall:"未登陸（東部近海北上）",landed:false,deaths:0,
+ impact:"強烈颱風沿台灣東部近海北上，東部與北部風雨強勁，路徑緊貼海岸，驚險擦邊。",
+ path:[[129,12.5],[126.8,15],[124.8,17.8],[123,20.3],[122.1,22.2],[121.9,23.8],[122.2,25.4],[123,27.6],[124.5,30]]},
+{id:"hinnamnor2022",name:"軒嵐諾",en:"Hinnamnor",year:2022,month:9,cat:"強烈",wind:185,pressure:925,landfall:"未登陸（東北外海北上）",landed:false,deaths:0,
+ impact:"在台灣東南外海滯留打轉後北上，外圍環流為北部、東北部帶來豪雨，石門水庫進帳豐沛。",
+ path:[[133,20],[130.5,21.5],[128,22.8],[125.2,23.6],[123.4,23.4],[122.8,24.6],[123.2,26.5],[124.6,28.8],[126.5,31.5]]},
+{id:"doksuri2023",name:"杜蘇芮",en:"Doksuri",year:2023,month:7,cat:"強烈",wind:185,pressure:930,landfall:"未登陸（西南部近海北上）",landed:false,deaths:0,
+ impact:"強烈颱風穿過巴士海峽沿西南部近海北上，南部、東南部豪雨強風，澎湖、金門災情明顯。",
+ path:[[130,11.5],[127.5,13.5],[125,15.8],[122.8,18.2],[121.2,20.2],[120.4,21.8],[119.9,23.2],[119.2,24.8],[118,26.2]]},
+{id:"haikui2023",name:"海葵",en:"Haikui",year:2023,month:9,cat:"中度",wind:155,pressure:945,landfall:"台東東河（9/3）",landed:true,deaths:0,
+ impact:"四年來首個登陸台灣的颱風，登陸台東後在西南部近海打轉，中南部豪雨成災。",
+ path:[[133,19.5],[130.5,20.6],[128,21.6],[125.5,22.4],[123.2,22.8],[121.4,22.9],[120.3,22.7],[119.8,22.2],[119.6,23],[118.8,23.8]]},
+{id:"koinu2023",name:"小犬",en:"Koinu",year:2023,month:10,cat:"中度",wind:155,pressure:945,landfall:"屏東鵝鑾鼻（10/5）",landed:true,deaths:0,
+ impact:"登陸恆春半島，蘭嶼測得台灣氣象史上最強陣風（約 342 km/h），島上災情慘重。",
+ path:[[131,17.5],[128.5,18.8],[126,20],[123.8,20.9],[122.1,21.6],[120.9,21.9],[119.6,22.2],[118,22.9],[115.5,23.6]]},
+{id:"gaemi2024",name:"凱米",en:"Gaemi",year:2024,month:7,cat:"強烈",wind:190,pressure:920,landfall:"宜蘭南澳（7/25）",landed:true,deaths:10,
+ impact:"強烈颱風登陸宜蘭並在近海打轉，中南部降下致災性豪雨，高雄多處嚴重淹水，為近年影響最廣的颱風之一。",
+ path:[[128.5,15.5],[126.5,17.8],[124.8,20],[123.2,22],[122.1,23.6],[121.9,24.4],[121.6,24.5],[120.9,24.8],[119.6,25.3],[117.5,26]]},
+{id:"krathon2024",name:"山陀兒",en:"Krathon",year:2024,month:10,cat:"強烈",wind:185,pressure:925,landfall:"高雄小港（10/3）",landed:true,deaths:4,
+ impact:"路徑極為罕見：由巴士海峽北上、幾乎停滯後以中度颱風登陸高雄，是有紀錄以來少數直接登陸高雄的颱風，南部災情嚴重。",
+ path:[[124,16.5],[122.8,18.3],[121.8,19.8],[120.9,21],[120.4,21.9],[120.3,22.4],[120.3,22.6],[120.1,23.1],[119.8,23.9]]},
+{id:"kongrey2024",name:"康芮",en:"Kong-rey",year:2024,month:10,cat:"強烈",wind:190,pressure:920,landfall:"台東成功（10/31）",landed:true,deaths:3,
+ impact:"10 月底罕見強烈秋颱，暴風圈龐大，登陸台東後快速穿越，全台強風豪雨，東部災情嚴重。",
+ path:[[134.5,15],[131.5,17.3],[128.5,19.5],[126,21.3],[123.8,22.5],[121.5,23.2],[120.6,23.6],[119.4,24.2],[117.5,25.5]]}
+];
+var CAT_COLOR={"強烈":"#c62828","中度":"#ef6c00","輕度":"#f9a825"};
+var state={selected:null,filters:{decade:"all",cat:"all",search:"",landfall:false},playing:false,timer:null};
+
+function filterTyphoons(f){
+  f=f||state.filters;
+  return TYPHOONS.filter(function(t){
+    if(f.decade!=="all"&&Math.floor(t.year/10)*10!==+f.decade)return false;
+    if(f.cat!=="all"&&t.cat!==f.cat)return false;
+    if(f.landfall&&!t.landed)return false;
+    if(f.search){var q=String(f.search).trim().toLowerCase();
+      var hay=(t.name+" "+t.en+" "+t.year).toLowerCase();
+      if(hay.indexOf(q)<0)return false;}
+    return true;});
+}
+function statsOf(list){
+  var landed=0,strong=0,wind=0;
+  list.forEach(function(t){if(t.landed)landed++;if(t.cat==="強烈")strong++;wind+=t.wind;});
+  return {count:list.length,landed:landed,strong:strong,
+    avgWind:list.length?Math.round(wind/list.length):0};
+}
+function byDecade(list){
+  var m={};list.forEach(function(t){var d=Math.floor(t.year/10)*10;m[d]=(m[d]||0)+1;});return m;
+}
+function landfallPoint(t){
+  if(!t.landed)return null;
+  var best=null,bd=1e9;
+  t.path.forEach(function(p){var d=haversineKm(p,[120.9,23.7]);if(d<bd){bd=d;best=p;}});
+  return best;
+}
+function byId(id){for(var i=0;i<TYPHOONS.length;i++)if(TYPHOONS[i].id===id)return TYPHOONS[i];return null;}
+
+/* ---------- 繪圖 ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);
+  for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function renderMap(){
+  var svg=document.getElementById("map");if(!svg)return;
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  /* 經緯線 */
+  for(var lon=110;lon<=130;lon+=5){var x=project(lon,5)[0];
+    el("line",{x1:x,y1:0,x2:x,y2:H,stroke:"#ffffff","stroke-width":1,opacity:.55},svg);
+    var t=el("text",{x:x+4,y:H-8,"font-size":12,fill:"#4d7186"},svg);t.textContent=lon+"°E";}
+  for(var lat=10;lat<=30;lat+=5){var y=project(105,lat)[1];
+    el("line",{x1:0,y1:y,x2:W,y2:y,stroke:"#ffffff","stroke-width":1,opacity:.55},svg);
+    var t2=el("text",{x:6,y:y-5,"font-size":12,fill:"#4d7186"},svg);t2.textContent=lat+"°N";}
+  LAND.forEach(function(land){
+    var pts=land.pts.map(function(p){var q=project(p[0],p[1]);return q[0].toFixed(1)+","+q[1].toFixed(1);}).join(" ");
+    var isTw=land.name==="台灣";
+    el("polygon",{points:pts,fill:isTw?"#8fce6e":"#d9e4d2",stroke:isTw?"#4a8f3c":"#a9bda0",
+      "stroke-width":isTw?2:1.2,"data-land":land.name},svg);});
+  RYUKYU.forEach(function(p){var q=project(p[0],p[1]);
+    el("circle",{cx:q[0],cy:q[1],r:4,fill:"#d9e4d2",stroke:"#a9bda0"},svg);});
+  var tw=project(120.9,23.7);
+  var tt=el("text",{x:tw[0]-34,y:tw[1]+4,"font-size":15,"font-weight":"800",fill:"#2f6626"},svg);tt.textContent="台灣";
+  var cn=project(112,29);var ct=el("text",{x:cn[0],y:cn[1],"font-size":14,fill:"#7c8f74"},svg);ct.textContent="中國大陸";
+  var ph=project(121,14.8);var pt=el("text",{x:ph[0]+8,y:ph[1],"font-size":13,fill:"#7c8f74"},svg);pt.textContent="菲律賓";
+  var shown=filterTyphoons(),shownIds={};
+  shown.forEach(function(t){shownIds[t.id]=true;});
+  TYPHOONS.forEach(function(t){
+    var pts=t.path.map(function(p){var q=project(p[0],p[1]);return q[0].toFixed(1)+","+q[1].toFixed(1);}).join(" ");
+    var cls="track"+(state.selected===t.id?" sel":"")+(shownIds[t.id]?"":" dim");
+    var pl=el("polyline",{points:pts,"class":cls,stroke:CAT_COLOR[t.cat],"stroke-width":2.6,
+      "data-track":t.id},svg);
+    var title=el("title",{},pl);title.textContent=t.year+" "+t.name;
+    (function(id){pl.addEventListener("click",function(){selectTyphoon(id);});})(t.id);
+    if(shownIds[t.id]){
+      var s=project(t.path[0][0],t.path[0][1]);
+      el("circle",{cx:s[0],cy:s[1],r:3.4,fill:CAT_COLOR[t.cat],stroke:"#fff","stroke-width":1.2},svg);
+      var lp=landfallPoint(t);
+      if(lp){var q=project(lp[0],lp[1]);
+        el("path",{d:"M"+(q[0]-5)+","+(q[1]-5)+" L"+(q[0]+5)+","+(q[1]+5)+
+          " M"+(q[0]+5)+","+(q[1]-5)+" L"+(q[0]-5)+","+(q[1]+5),
+          stroke:"#263238","stroke-width":2.2,"data-landfall":t.id},svg);}
+    }
+  });
+  if(state.selected&&shownIds[state.selected]){
+    var t=byId(state.selected),e=t.path[t.path.length-1],q=project(e[0],e[1]);
+    var lab=el("text",{x:Math.max(6,q[0]-70),y:Math.max(16,q[1]-10),"font-size":15,"font-weight":"800",
+      fill:"#06283d",id:"selLabel"},svg);
+    lab.textContent=t.year+" "+t.name+"（"+t.en+"）";
+  }
+  el("circle",{id:"playDot",r:9,fill:"none",stroke:"#06283d","stroke-width":3,opacity:0},svg);
+}
+function renderList(){
+  var list=filterTyphoons(),ul=document.getElementById("list");ul.innerHTML="";
+  document.getElementById("listEmpty").hidden=list.length>0;
+  document.getElementById("listCount").textContent="（"+list.length+" / "+TYPHOONS.length+" 個）";
+  list.slice().sort(function(a,b){return b.year-a.year;}).forEach(function(t){
+    var li=document.createElement("li");
+    if(state.selected===t.id)li.className="sel";
+    li.setAttribute("data-item",t.id);
+    li.innerHTML="<span class='nm'>"+t.year+" "+t.name+"</span>"+
+      "<span class='tag' style='background:"+CAT_COLOR[t.cat]+"'>"+t.cat+"</span>"+
+      "<div class='meta'>"+t.month+" 月・"+t.landfall+"・最大風速約 "+t.wind+" km/h</div>";
+    li.addEventListener("click",function(){selectTyphoon(t.id);});
+    ul.appendChild(li);});
+}
+function renderStats(){
+  var s=statsOf(filterTyphoons());
+  document.getElementById("stCount").textContent=s.count;
+  document.getElementById("stLandfall").textContent=s.landed;
+  document.getElementById("stWind").textContent=s.count?s.avgWind:"–";
+  document.getElementById("stStrong").textContent=s.strong;
+  var m=byDecade(TYPHOONS),box=document.getElementById("decadeBars");box.innerHTML="";
+  var max=0;Object.keys(m).forEach(function(d){if(m[d]>max)max=m[d];});
+  [1990,2000,2010,2020].forEach(function(d){
+    var col=document.createElement("div");col.className="barCol";
+    col.innerHTML="<b>"+(m[d]||0)+"</b><div class='bar' style='height:"+
+      Math.max(3,(m[d]||0)/max*82)+"px'></div>"+d+" 年代";
+    box.appendChild(col);});
+}
+function renderDetail(){
+  var body=document.getElementById("detailBody"),t=byId(state.selected);
+  if(!t){body.innerHTML="點按地圖路徑或左側清單，這裡會顯示登陸地點、強度與災情摘要（皆為約略值）。";return;}
+  body.innerHTML=
+   "<div style='font-size:22px;font-weight:800;color:#16222c'>"+t.year+" 年 "+t.name+
+   " <span style='font-size:15px;color:#5a6d7c'>"+t.en+"</span>"+
+   "<span class='tag' style='background:"+CAT_COLOR[t.cat]+"'>"+t.cat+"颱風</span></div>"+
+   "<table>"+
+   "<tr><th>侵台時間</th><td>"+t.year+" 年 "+t.month+" 月（約）</td></tr>"+
+   "<tr><th>登陸地點</th><td>"+t.landfall+"</td></tr>"+
+   "<tr><th>近中心最大風速</th><td>約 "+t.wind+" km/h</td></tr>"+
+   "<tr><th>中心氣壓</th><td>約 "+t.pressure+" hPa</td></tr>"+
+   "<tr><th>示意路徑長度</th><td>約 "+Math.round(pathLengthKm(t.path))+" km（依簡化路徑估算）</td></tr>"+
+   "<tr><th>死亡人數</th><td>"+(t.deaths>0?("約 "+t.deaths+" 人"):"無死亡紀錄（約）")+"</td></tr>"+
+   "</table><p style='color:#16222c'>"+t.impact+"</p>"+
+   "<p class='note'>路徑與數字為示意近似，非中央氣象署官方資料。</p>";
+}
+function render(){renderMap();renderList();renderStats();renderDetail();}
+function selectTyphoon(id){state.selected=id;stopPlay();render();}
+function setFilters(f){
+  for(var k in f)state.filters[k]=f[k];
+  document.getElementById("fDecade").value=state.filters.decade;
+  document.getElementById("fCat").value=state.filters.cat;
+  document.getElementById("fSearch").value=state.filters.search;
+  document.getElementById("fLandfall").checked=!!state.filters.landfall;
+  render();
+}
+/* 播放動畫：沿路徑插值移動 */
+function pointAlong(path,frac){
+  var total=pathLengthKm(path),target=total*Math.max(0,Math.min(1,frac)),acc=0;
+  for(var i=1;i<path.length;i++){
+    var seg=haversineKm(path[i-1],path[i]);
+    if(acc+seg>=target){var r=seg?(target-acc)/seg:0;
+      return [path[i-1][0]+(path[i][0]-path[i-1][0])*r,
+              path[i-1][1]+(path[i][1]-path[i-1][1])*r];}
+    acc+=seg;}
+  return path[path.length-1];
+}
+function stopPlay(){
+  state.playing=false;
+  if(state.timer){clearInterval(state.timer);state.timer=null;}
+  var b=document.getElementById("btnPlay");if(b)b.textContent="▶ 播放所選颱風移動";
+}
+function play(){
+  if(state.playing){stopPlay();return;}
+  var t=byId(state.selected);
+  if(!t){document.getElementById("playNote").textContent="請先選一個颱風再播放。";return;}
+  var dot=document.getElementById("playDot");if(!dot)return;
+  state.playing=true;var frac=0;
+  document.getElementById("btnPlay").textContent="⏸ 停止播放";
+  document.getElementById("playNote").textContent="播放中："+t.year+" "+t.name+"（示意路徑）";
+  state.timer=setInterval(function(){
+    frac+=0.012;
+    var p=pointAlong(t.path,frac),q=project(p[0],p[1]);
+    dot.setAttribute("cx",q[0]);dot.setAttribute("cy",q[1]);dot.setAttribute("opacity",1);
+    if(frac>=1){stopPlay();
+      document.getElementById("playNote").textContent=t.year+" "+t.name+" 路徑播放完畢（示意）。";}
+  },50);
+}
+document.getElementById("fDecade").addEventListener("change",function(e){setFilters({decade:e.target.value});});
+document.getElementById("fCat").addEventListener("change",function(e){setFilters({cat:e.target.value});});
+document.getElementById("fSearch").addEventListener("input",function(e){setFilters({search:e.target.value});});
+document.getElementById("fLandfall").addEventListener("change",function(e){setFilters({landfall:e.target.checked});});
+document.getElementById("btnReset").addEventListener("click",function(){
+  setFilters({decade:"all",cat:"all",search:"",landfall:false});});
+document.getElementById("btnPlay").addEventListener("click",play);
+render();
+selectTyphoon("morakot2009");
+
+window.__app={TYPHOONS:TYPHOONS,LAND:LAND,CAT_COLOR:CAT_COLOR,project:project,unproject:unproject,
+  haversineKm:haversineKm,pathLengthKm:pathLengthKm,filterTyphoons:filterTyphoons,
+  statsOf:statsOf,byDecade:byDecade,landfallPoint:landfallPoint,pointAlong:pointAlong,
+  selectTyphoon:selectTyphoon,getSelected:function(){return state.selected;},
+  setFilters:setFilters,getFilters:function(){return state.filters;},
+  play:play,stopPlay:stopPlay,isPlaying:function(){return state.playing;}};
+</script>
+</body>
+</html>
